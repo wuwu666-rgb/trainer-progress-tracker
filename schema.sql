@@ -124,3 +124,12 @@ CREATE TABLE IF NOT EXISTS body_weights (
     revision INTEGER NOT NULL DEFAULT 0,
     UNIQUE (client_id, measurement_date)
 );
+
+CREATE TABLE IF NOT EXISTS login_failures (
+    email TEXT NOT NULL,
+    address TEXT NOT NULL,
+    attempted_at REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS login_failures_by_address
+ON login_failures (address, email, attempted_at);

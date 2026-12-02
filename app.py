@@ -11,6 +11,7 @@ from werkzeug.security import generate_password_hash
 from auth import bp as auth, csrf_token, load_user
 
 from clients import CLIENT_HISTORY_PROFILES, bp as clients, get_linked_profile
+from errors import init_errors
 from planning import bp as planning, get_assigned_plans
 from sessions import bp as sessions
 from history import bp as history, get_chart_data, get_workouts
@@ -24,6 +25,7 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
 )
 app.jinja_env.globals["csrf_token"] = csrf_token
+init_errors(app)
 
 for blueprint in (auth, clients, planning, sessions, history, workout_sessions):
     app.register_blueprint(blueprint)
