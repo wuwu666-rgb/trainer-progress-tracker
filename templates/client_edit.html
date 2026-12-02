@@ -5,7 +5,7 @@
 {% include "client_form.html" %}
 <div class="workspace-actions">
   <a class="button workspace-secondary" href="{{ url_for('clients.index', focus=profile.id, q=request.args.get('q') or none, _anchor='client-' ~ profile.id) }}">Back to clients</a>
-  <a class="button workspace-secondary" href="{{ url_for('clients.delete', client_id=profile.id) }}">Delete profile</a>
+  <a class="button workspace-secondary button-quiet-danger" href="{{ url_for('clients.delete', client_id=profile.id) }}">Delete profile</a>
 </div>
 </div>
 {% endblock %}

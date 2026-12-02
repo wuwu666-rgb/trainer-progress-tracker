@@ -1,8 +1,12 @@
 import re
 import secrets
+import time
 
 from flask import Blueprint, abort, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
+
+from passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, password_problem
+from rate_limit import clear_failures, reserve_attempt
 
 bp = Blueprint("auth", __name__)
 
@@ -46,9 +50,11 @@ def register():
 
         if not name or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
             error = "Enter a name and a valid email address."
-        elif not password or len(password) > 256 or role not in ("trainer", "client"):
-            error = "Enter a password of up to 256 characters and select a role."
+        elif role not in ("trainer", "client"):
+            error = "Select a role."
         else:
+            error = password_problem(password, email)
+        if error is None:
             with g.db:
                 result = g.db.execute(
                     "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?) "
@@ -59,7 +65,9 @@ def register():
                 return redirect(url_for("auth.login", registered=1))
             error = "An account already uses that email address."
 
-    return render_template("auth.html", registering=True, error=error), 400 if error else 200
+    return render_template(
+        "auth.html", registering=True, error=error, min_password=MIN_PASSWORD_LENGTH,
+    ), 400 if error else 200
 
 
 @bp.route("/login", methods=["GET", "POST"])
@@ -72,10 +80,17 @@ def login():
         check_csrf()
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
+        address = request.remote_addr or ""
+        wait = reserve_attempt(email, address, time.time())
+        if wait:
+            minutes = -(-wait // 60)
+            error = f"Too many failed sign-ins. Try again in {minutes} minute{'' if minutes == 1 else 's'}."
+            return render_template("auth.html", registering=False, error=error), 429, {"Retry-After": str(wait)}
         user = g.db.execute(
             "SELECT id, password_hash FROM users WHERE email = ?", (email,)
         ).fetchone()
-        if user and len(password) <= 256 and check_password_hash(user["password_hash"], password):
+        if user and len(password) <= MAX_PASSWORD_LENGTH and check_password_hash(user["password_hash"], password):
+            clear_failures(email, address)
             session.clear()
             session["user_id"] = user["id"]
             return redirect(url_for("home"))

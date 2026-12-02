@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · OneTrainer{% endblock %}
+{% block content %}
+<div class="workspace-page workspace-form-page">
+<h1>{{ title }}</h1>
+<p role="alert">{{ message }}</p>
+<p><a class="button" href="{{ url_for('home') }}">Go to home</a></p>
+</div>
+{% endblock %}

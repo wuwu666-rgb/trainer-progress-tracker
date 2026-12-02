@@ -2,9 +2,9 @@
 {% block content %}
 <div class="workspace-page workspace-form-page">
 {% if g.user.role == "trainer" %}
-<p><a href="{{ url_for('planning.index') }}">Back to workout plans</a></p>
+<div class="workspace-actions workspace-back"><a class="button workspace-secondary" href="{{ url_for('planning.index') }}">← Back to workout plans</a></div>
 {% else %}
-<p><a href="{{ url_for('dashboard', page='workouts') }}">Back to my workouts</a></p>
+<div class="workspace-actions workspace-back"><a class="button workspace-secondary" href="{{ url_for('dashboard', page='workouts') }}">← Back to my workouts</a></div>
 {% endif %}
 <div class="workspace-heading"><h1>{{ plan.name }}</h1></div>
 {% if g.user.role == "trainer" %}
@@ -35,7 +35,7 @@
 {% if g.user.role == "trainer" and plan.profile_id is none %}
 <div class="workspace-actions">
   <a class="button workspace-secondary" href="{{ url_for('planning.edit_plan', plan_id=plan.id) }}">Edit plan</a>
-  <a class="button workspace-secondary" href="{{ url_for('planning.delete_item', collection='plans', item_id=plan.id) }}">Delete plan</a>
+  <a class="button workspace-secondary button-quiet-danger" href="{{ url_for('planning.delete_item', collection='plans', item_id=plan.id) }}">Delete plan</a>
 </div>
 <h2>Assign to client</h2>
 {% if clients %}

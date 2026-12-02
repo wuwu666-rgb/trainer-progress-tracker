@@ -28,7 +28,7 @@
     {% for client in clients %}
     <section class="workspace-card" id="client-{{ client.id }}">
       <div class="workspace-card-heading">
-        <h3>{{ client.name }}</h3>
+        <div class="card-title"><span class="avatar" aria-hidden="true">{{ client.name[:1]|upper }}</span><h3>{{ client.name }}</h3></div>
         <span class="workspace-status{% if client.client_user_id %} is-connected{% endif %}">{{ "Connected" if client.client_user_id else "Not connected" }}</span>
       </div>
       {% if client.goals %}<p class="workspace-goals">{{ client.goals }}</p>{% endif %}

@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="auth-panel">
+<img src="{{ url_for('static', filename='icons/onetrainer-192.png') }}" alt="">
 <h1>{{ "Create an account" if registering else "Log in" }}</h1>
+<p class="auth-subtitle">{{ "Start tracking your training." if registering else "Welcome back to OneTrainer." }}</p>
 {% if not registering and request.args.get("registered") %}
 <p>Account created. Log in to continue.</p>
 {% endif %}
@@ -12,7 +14,10 @@
   <label>Name <input name="name" value="{{ request.form.get('name', '') }}" autocomplete="name" required></label>
   {% endif %}
   <label>Email <input type="email" name="email" value="{{ request.form.get('email', '') }}" autocomplete="email" required></label>
-  <label>Password <input type="password" name="password" maxlength="256" autocomplete="{{ 'new-password' if registering else 'current-password' }}" required></label>
+  <label>Password <input type="password" name="password" maxlength="256" autocomplete="{{ 'new-password' if registering else 'current-password' }}"{% if registering %} minlength="{{ min_password }}" aria-describedby="password-rules"{% endif %} required></label>
+  {% if registering %}
+  <small id="password-rules">At least {{ min_password }} characters. Avoid common passwords.</small>
+  {% endif %}
   {% if registering %}
   <label for="account-role">
     Role

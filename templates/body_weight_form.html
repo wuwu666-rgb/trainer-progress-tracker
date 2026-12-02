@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="workspace-page workspace-form-page">
-  <a class="button workspace-secondary" href="{{ url_for('history.body_weights', client_id=client.id) }}">← Body-weight history</a>
+  <a class="button workspace-secondary back-button" href="{{ url_for('history.body_weights', client_id=client.id) }}">← Body-weight history</a>
   <div class="workspace-heading">
     <h1>{{ 'Edit body weight' if entry else 'Record body weight' }}</h1>
     <p>{{ client.name }}</p>

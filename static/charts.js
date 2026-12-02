@@ -10,7 +10,6 @@
   }
 
   const SVG = "http://www.w3.org/2000/svg";
-  const W = 600;
   const H = 260;
   const M = { top: 16, right: 20, bottom: 34, left: 52 };
 
@@ -61,6 +60,7 @@
       message(container, "Record at least two measurements to see a chart.");
       return;
     }
+    const W = Math.max(260, Math.min(600, container.clientWidth || 600));
     const first = points[0];
     const last = points[points.length - 1];
     const change = last.value - first.value;
@@ -108,8 +108,13 @@
         x: x(times[index]), y: H - 10, "text-anchor": anchor, class: "chart-tick",
       }, shortDate(points[index].date)));
     }
+    const line = points.map((point, i) => `${x(times[i]).toFixed(1)},${y(point.value).toFixed(1)}`).join(" ");
+    svg.append(el("polygon", {
+      points: `${x(t0).toFixed(1)},${H - M.bottom} ${line} ${x(t1).toFixed(1)},${H - M.bottom}`,
+      class: "chart-area",
+    }));
     svg.append(el("polyline", {
-      points: points.map((point, i) => `${x(times[i]).toFixed(1)},${y(point.value).toFixed(1)}`).join(" "),
+      points: line,
       class: "chart-line",
     }));
     points.forEach((point, i) => {
