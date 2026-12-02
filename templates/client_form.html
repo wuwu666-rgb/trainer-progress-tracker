@@ -5,5 +5,14 @@
   <label>Training goals (optional)
     <textarea name="goals" rows="3">{{ request.form.get('goals', profile.goals if profile else '') }}</textarea>
   </label>
+  {% set step = request.form.get('progression_step_lb', profile.progression_step_lb if profile else '5') %}
+  <label>Suggested weight step
+    <select name="progression_step_lb" aria-describedby="step-help">
+      {% for value, label in (('0', 'Off: show last time only'), ('2.5', 'Add 2.5 lb'), ('5', 'Add 5 lb'), ('10', 'Add 10 lb')) %}
+      <option value="{{ value }}"{% if step == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <small id="step-help">Used for today's target after the client completes every planned set.</small>
   <button type="submit">{{ 'Save changes' if profile else 'Add client' }}</button>
 </form>

@@ -6,6 +6,7 @@ from flask import Blueprint, abort, g, redirect, render_template, request, url_f
 
 from auth import check_csrf
 from clients import get_visible_client
+from coach import coach_data
 from planning import get_plan_exercises, get_visible_plan
 from training_dates import today_in_new_york
 
@@ -398,6 +399,7 @@ def record(workout_id, editing=False):
 
     return render_template(
         "workout_record.html", workout=workout, client=client, editing=editing,
+        coach=None if editing else coach_data(workout, client, exercises),
         exercises=exercises or ([blank_exercise()] if trainer else []),
         blank_exercise=blank_exercise("__KEY__"),
         revision=revision, workout_date=workout_date, today=today, error=error, conflict=status == 409,

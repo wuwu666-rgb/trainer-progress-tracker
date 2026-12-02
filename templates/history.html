@@ -27,10 +27,12 @@
   </span>
   <span aria-hidden="true">→</span>
 </a>
+{% include "personal_records.html" %}
 {% include "progress_charts.html" %}
 <h2 class="workspace-section-title">Training history</h2>
 {% elif client %}
 <p><a class="button workspace-secondary" href="{{ url_for('history.body_weights', client_id=client.id) }}">Body-weight history</a></p>
+{% include "personal_records.html" %}
 {% include "progress_charts.html" %}
 {% endif %}
 {% if g.user.role == "trainer" %}
