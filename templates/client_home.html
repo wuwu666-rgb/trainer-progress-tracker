@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="client-overview">
-  <p class="overview-kicker">Client Workout &amp; Progress Tracker</p>
-  <h1>Keep moving, {{ g.user.name }}.</h1>
-  <p class="overview-caption">Follow your plan and make every set count.</p>
-  <div class="overview-grid">
-    <section><p>Assigned workouts</p><strong>{{ plans|length }}</strong> plans</section>
-    <section><p>Training history</p><strong>{{ record_count }}</strong> records</section>
-    <section><p>Trainer connection</p><strong class="overview-connection">{{ profile.trainer_name if profile else 'Not linked' }}</strong></section>
+<div class="workspace-page">
+  <div class="hero">
+    <p class="overview-kicker">Your training</p>
+    <h1>Keep moving, {{ g.user.name }}.</h1>
+    <p>Follow your plan and make every set count.</p>
+  </div>
+  <div class="stat-grid">
+    <a class="stat" href="{{ url_for('dashboard', page='workouts') }}">Assigned workouts <strong>{{ plans|length }}</strong></a>
+    <a class="stat" href="{{ url_for('dashboard', page='progress') }}">Training records <strong>{{ record_count }}</strong></a>
+    <a class="stat" href="{{ url_for('dashboard', page='account') }}">Your trainer <strong class="stat-text">{{ profile.trainer_name if profile else 'Not linked' }}</strong></a>
   </div>
   <section class="overview-plans">
     <div class="workspace-card-heading">

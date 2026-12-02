@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
+<div class="workspace-page workspace-form-page">
 <h1>{{ title }}</h1>
 <section>
-  <h2>{{ g.user.name }}</h2>
-  <p>{{ g.user.role|capitalize }} account</p>
-  <form class="logout-form" method="post" action="{{ url_for('auth.logout') }}">
+  <div class="card-title">
+    <span class="avatar" aria-hidden="true">{{ g.user.name[:1]|upper }}</span>
+    <div><h2>{{ g.user.name }}</h2><small>{{ g.user.role|capitalize }} account</small></div>
+  </div>
+  <form class="logout-form card-actions" method="post" action="{{ url_for('auth.logout') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit">Log out</button>
+    <button class="workspace-secondary" type="submit">Log out</button>
   </form>
 </section>
 {% if request.args.get('disconnected') == '1' %}
@@ -26,7 +29,7 @@
     {% for connection in connections %}
     <div class="workspace-card workspace-card-heading">
       <strong>{{ connection.name }}</strong>
-      <a class="button workspace-secondary" href="{{ url_for('clients.disconnect', client_id=connection.id) }}">Disconnect</a>
+      <a class="button workspace-secondary button-quiet-danger" href="{{ url_for('clients.disconnect', client_id=connection.id) }}">Disconnect</a>
     </div>
     {% else %}
     <p>No connected clients.</p>
@@ -36,11 +39,12 @@
   <h2>Trainer connection</h2>
   {% if profile %}
   <p>Connected to <strong>{{ profile.trainer_name }}</strong></p>
-  <a class="button workspace-secondary" href="{{ url_for('clients.disconnect', client_id=profile.id) }}">Disconnect</a>
+  <a class="button workspace-secondary button-quiet-danger" href="{{ url_for('clients.disconnect', client_id=profile.id) }}">Disconnect</a>
   {% else %}
   <p>No trainer connected. Accept an invitation to connect with a trainer.</p>
   <a class="button workspace-secondary" href="{{ url_for('clients.invitations') }}">Trainer invitations</a>
   {% endif %}
   {% endif %}
 </section>
+</div>
 {% endblock %}

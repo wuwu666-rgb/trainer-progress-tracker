@@ -2,7 +2,7 @@
 {% from "exercise_fields.html" import exercise_fields with context %}
 {% block content %}
 <div class="workspace-page workspace-form-page">
-<p><a href="{{ url_for('planning.index') }}">Back to workout plans</a></p>
+<div class="workspace-actions workspace-back"><a class="button workspace-secondary" href="{{ url_for('planning.index') }}">← Back to workout plans</a></div>
 <div class="workspace-heading"><h1>Create plan</h1></div>
 {% if templates %}
 <details class="template-editor">

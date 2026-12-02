@@ -17,7 +17,7 @@
     {{ workout_summary(workout) }}
     <p>This record will be permanently removed from training history.</p>
     {% endif %}
-    <button type="submit">Confirm deletion</button>
+    <button class="button-danger" type="submit">Confirm deletion</button>
   </form>
   <div class="workspace-actions">
     <a class="button workspace-secondary" href="{{ url_for('history.index', client_id=client.id, q=request.args.get('q') or none) }}">Cancel</a>

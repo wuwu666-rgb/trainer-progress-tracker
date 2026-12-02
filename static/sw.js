@@ -1,16 +1,16 @@
 // OneTrainer service worker: keeps the record-workout page usable without a connection.
-const VERSION = "v1";
-const STATIC_CACHE = `onetrainer-static-${VERSION}`;
-const PAGE_CACHE = `onetrainer-pages-${VERSION}`;
+const STATIC_CACHE = "onetrainer-static-v3";
+const PAGE_CACHE = "onetrainer-pages-v1";
 const OFFLINE_URL = "/static/offline.html";
 const PRECACHE = [
   OFFLINE_URL,
   "/static/style.css",
+  "/static/theme.js",
   "/static/workout.js",
   "/static/offline.js",
   "/static/repbook.webmanifest",
-  "/static/icons/repbook-192.png",
-  "/static/icons/repbook-180.png",
+  "/static/icons/onetrainer-192.png",
+  "/static/icons/onetrainer-180.png",
 ];
 const RECORD_PAGE = /^\/workouts\/\d+\/record$/;
 

@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="workspace-page">
-  <div class="workspace-heading">
-    <h1>Trainer dashboard</h1>
-    <p>Welcome, {{ g.user.name }}.</p>
+  <div class="hero">
+    <p class="overview-kicker">Trainer dashboard</p>
+    <h1>Welcome, {{ g.user.name }}.</h1>
+    <p>Plan sessions, record results and follow your clients' progress.</p>
+    <div class="workspace-actions">
+      <a class="button" href="{{ url_for('clients.index') }}">View clients</a>
+      <a class="button hero-secondary" href="{{ url_for('planning.new_plan') }}">Create plan</a>
+    </div>
   </div>
-  <h2 class="workspace-section-title">Overview</h2>
-  <div class="workspace-list">
-    <section class="workspace-card">
-      <dl class="dashboard-overview">
-        <div><dt>Client profiles</dt><dd>{{ overview.clients }}</dd></div>
-        <div><dt>Pending invitations</dt><dd>{{ overview.invitations }}</dd></div>
-        <div><dt>Unassigned plans</dt><dd>{{ overview.plans }}</dd></div>
-      </dl>
-    </section>
+  <div class="stat-grid">
+    <a class="stat" href="{{ url_for('clients.index') }}">Client profiles <strong>{{ overview.clients }}</strong></a>
+    <a class="stat" href="{{ url_for('clients.manage_invitations') }}">Pending invitations <strong>{{ overview.invitations }}</strong></a>
+    <a class="stat" href="{{ url_for('planning.index', _anchor='saved-plans') }}">Unassigned plans <strong>{{ overview.plans }}</strong></a>
   </div>
 </div>
 {% endblock %}

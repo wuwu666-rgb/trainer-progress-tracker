@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="auth-panel">
+<img src="{{ url_for('static', filename='icons/onetrainer-192.png') }}" alt="">
 <h1>{{ "Create an account" if registering else "Log in" }}</h1>
+<p class="auth-subtitle">{{ "Start tracking your training." if registering else "Welcome back to OneTrainer." }}</p>
 {% if not registering and request.args.get("registered") %}
 <p>Account created. Log in to continue.</p>
 {% endif %}

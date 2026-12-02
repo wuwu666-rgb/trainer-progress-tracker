@@ -12,7 +12,7 @@
   </div>
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit">Disconnect</button>
+    <button class="button-danger" type="submit">Disconnect</button>
     <a class="button workspace-secondary" href="{{ url_for('dashboard', page='account') }}">Cancel</a>
   </form>
 </div>
