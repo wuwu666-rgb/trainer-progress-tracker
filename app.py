@@ -11,6 +11,7 @@ from werkzeug.security import generate_password_hash
 from auth import bp as auth, csrf_token, load_user
 
 from clients import CLIENT_HISTORY_PROFILES, bp as clients, get_linked_profile
+from coach import personal_records
 from errors import init_errors
 from planning import bp as planning, get_assigned_plans
 from sessions import bp as sessions
@@ -119,6 +120,7 @@ def dashboard(page):
     if page == "progress":
         return render_template(
             "history.html", dashboard_page=page, workouts=get_workouts(), chart_data=get_chart_data(),
+            records=personal_records(),
         )
     abort(404)
 
@@ -140,6 +142,8 @@ def init_database(*, seed_demo=False):
             db.execute("ALTER TABLE clients ADD COLUMN client_user_id INTEGER REFERENCES users(id)")
         if "archived_client_user_id" not in client_columns:
             db.execute("ALTER TABLE clients ADD COLUMN archived_client_user_id INTEGER REFERENCES users(id)")
+        if "progression_step_lb" not in client_columns:
+            db.execute("ALTER TABLE clients ADD COLUMN progression_step_lb TEXT NOT NULL DEFAULT '5'")
         db.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS clients_linked_account "
             "ON clients (client_user_id) WHERE client_user_id IS NOT NULL"

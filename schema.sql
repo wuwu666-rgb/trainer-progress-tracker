@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS clients (
     goals TEXT NOT NULL DEFAULT '',
     trainer_id INTEGER REFERENCES users(id),
     client_user_id INTEGER REFERENCES users(id),
-    archived_client_user_id INTEGER REFERENCES users(id)
+    archived_client_user_id INTEGER REFERENCES users(id),
+    progression_step_lb TEXT NOT NULL DEFAULT '5'
 );
 
 CREATE TABLE IF NOT EXISTS workouts (

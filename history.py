@@ -324,9 +324,12 @@ def workout_display(row):
 
 @bp.get("/clients/<int:client_id>/history")
 def index(client_id):
+    from coach import personal_records
+
     client = get_visible_client(client_id, include_archived=True)
     return render_template(
         "history.html", client=client, workouts=get_workouts(client_id), chart_data=get_chart_data(client_id),
+        records=personal_records(client_id),
     )
 
 

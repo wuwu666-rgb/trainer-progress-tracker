@@ -96,4 +96,8 @@
 <template id="workout-new-set">{{ set_fields('__KEY__', 'reps', 1) }}</template>
 {% if not editing %}<script src="{{ url_for('static', filename='offline.js') }}" defer></script>{% endif %}
 <script src="{{ url_for('static', filename='workout.js') }}" defer></script>
+{% if coach %}
+<script type="application/json" id="coach-data">{{ coach|tojson }}</script>
+<script src="{{ url_for('static', filename='coach.js') }}" defer></script>
+{% endif %}
 {% endblock %}

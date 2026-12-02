@@ -1,0 +1,17 @@
+{% if records %}
+<section class="records" aria-labelledby="records-title">
+  <h2 id="records-title">🏆 Personal records</h2>
+  <ul>
+    {% for record in records %}
+    {% if loop.index == 6 %}
+  </ul>
+  <details>
+    <summary>Show all {{ records|length }} records</summary>
+    <ul>
+    {% endif %}
+    <li><span><strong>{{ record.name }}</strong><small><time datetime="{{ record.date }}">{{ record.date }}</time></small></span><b>{{ record.value }}</b></li>
+    {% endfor %}
+  </ul>
+  {% if records|length > 5 %}</details>{% endif %}
+</section>
+{% endif %}

@@ -3,6 +3,7 @@
 OneTrainer is a mobile-friendly workout tracker for trainers and clients.
 
 - Trainers manage client profiles, assign plans from reusable templates or from scratch, and record workouts and body-weight measurements.
+- While recording a workout, **Beat last time** shows each set's previous result, suggests a target for planned exercises, and marks new personal records. Trainers choose the suggested weight step, or turn suggestions off, on each client's profile. **Progress** lists personal records.
 - **Progress** shows charts of body weight and of each exercise over time (top weight for rep exercises, total minutes for timed ones). Trainers see the same charts in a client's history. An exercise appears once it has been recorded on two different days.
 - Clients follow assigned workouts one set at a time and can resume saved drafts. Completed workouts move from **My workouts** to **Progress**, where clients can also view their body-weight history.
 - Download training history or body-weight measurements as CSV from **Progress** or a trainer's client history page. Training exports contain one row per set, including older records; recorder fields are blank for older records that did not save attribution. Exports include the full history, beyond the chart limits.

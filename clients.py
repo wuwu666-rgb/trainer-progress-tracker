@@ -5,6 +5,8 @@ from auth import check_csrf
 bp = Blueprint("clients", __name__)
 
 CLIENTS_PER_PAGE = 8
+# Weight added by "Beat last time" after a successful session. "0" turns suggestions off.
+PROGRESSION_STEPS = ("0", "2.5", "5", "10")
 CLIENT_HISTORY_PROFILES = "SELECT id FROM clients WHERE ? IN (client_user_id, archived_client_user_id)"
 
 def get_visible_client(client_id, *, include_archived=False):
@@ -17,7 +19,7 @@ def get_visible_client(client_id, *, include_archived=False):
     else:
         access = "client_user_id = ?"
     client = g.db.execute(
-        f"SELECT id, name, goals, client_user_id FROM clients WHERE id = ? AND {access}",
+        f"SELECT id, name, goals, client_user_id, progression_step_lb FROM clients WHERE id = ? AND {access}",
         (client_id, g.user["id"]),
     ).fetchone()
     if client is None:
@@ -101,14 +103,17 @@ def new_client():
         check_csrf()
         name = request.form.get("name", "").strip()
         goals = request.form.get("goals", "").strip()
+        step = request.form.get("progression_step_lb", "5")
 
         if not name:
             error = "Enter a client name."
+        elif step not in PROGRESSION_STEPS:
+            error = "Choose a suggested weight step from the list."
         else:
             with g.db:
                 new_profile = g.db.execute(
-                    "INSERT INTO clients (name, goals, trainer_id) VALUES (?, ?, ?)",
-                    (name, goals, g.user["id"]),
+                    "INSERT INTO clients (name, goals, trainer_id, progression_step_lb) VALUES (?, ?, ?, ?)",
+                    (name, goals, g.user["id"], step),
                 )
             client_id = new_profile.lastrowid
             return redirect(url_for("clients.index", focus=client_id, _anchor=f"client-{client_id}"))
@@ -120,7 +125,7 @@ def new_client():
 def edit(client_id):
     trainer_id = g.user["id"]
     client = g.db.execute(
-        "SELECT id, name, goals FROM clients WHERE id = ? AND trainer_id = ?",
+        "SELECT id, name, goals, progression_step_lb FROM clients WHERE id = ? AND trainer_id = ?",
         (client_id, trainer_id),
     ).fetchone()
     if client is None:
@@ -131,13 +136,16 @@ def edit(client_id):
         check_csrf()
         name = request.form.get("name", "").strip()
         goals = request.form.get("goals", "").strip()
+        step = request.form.get("progression_step_lb", client["progression_step_lb"])
         if not name:
             error = "Enter a client name."
+        elif step not in PROGRESSION_STEPS:
+            error = "Choose a suggested weight step from the list."
         else:
             with g.db:
                 result = g.db.execute(
-                    "UPDATE clients SET name = ?, goals = ? WHERE id = ? AND trainer_id = ?",
-                    (name, goals, client_id, trainer_id),
+                    "UPDATE clients SET name = ?, goals = ?, progression_step_lb = ? WHERE id = ? AND trainer_id = ?",
+                    (name, goals, step, client_id, trainer_id),
                 )
                 if not result.rowcount:
                     abort(404)
