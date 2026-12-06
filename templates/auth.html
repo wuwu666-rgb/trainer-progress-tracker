@@ -3,10 +3,7 @@
 <div class="auth-panel">
 <img src="{{ url_for('static', filename='icons/onetrainer-192.png') }}" alt="">
 <h1>{{ "Create an account" if registering else "Log in" }}</h1>
-<p class="auth-subtitle">{{ "Start tracking your training." if registering else "Welcome back to OneTrainer." }}</p>
-{% if not registering and request.args.get("registered") %}
-<p>Account created. Log in to continue.</p>
-{% endif %}
+<p class="auth-subtitle">{{ "We’ll email you a link to confirm your address before your first login." if registering else "Welcome back to OneTrainer." }}</p>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 <form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

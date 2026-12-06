@@ -1,12 +1,14 @@
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
 from werkzeug.security import generate_password_hash
 
 import app as app_module
+import firebase_auth
 import rate_limit
 
 
@@ -31,7 +33,8 @@ class AuthTestCase(unittest.TestCase):
 
 class PasswordRuleTests(AuthTestCase):
     def register(self, password, email="sam.lee@example.com"):
-        return self.post("/register", {"name": "Sam", "email": email, "password": password, "role": "client"})
+        with patch("auth.send_registration_link"):
+            return self.post("/register", {"name": "Sam", "email": email, "password": password, "role": "client"})
 
     def test_rejected_passwords(self):
         for password, message in (
@@ -60,6 +63,42 @@ class PasswordRuleTests(AuthTestCase):
     def test_form_states_the_rule(self):
         self.assertIn(b'minlength="8"', self.client.get("/register").data)
         self.assertNotIn(b"minlength", self.client.get("/login").data)
+
+
+class FirebaseRegistrationTests(AuthTestCase):
+    form = {"name": "Sam", "role": "trainer", "email": "sam@example.com", "password": "k9#vQ2xm"}
+    account = {"localId": "firebase-user", "idToken": "test-token"}
+
+    @patch("firebase_auth.call")
+    def test_verification_required_before_access(self, api):
+        api.side_effect = [self.account, {"email": self.form["email"]}]
+        response = self.post("/register", self.form)
+        self.assertTrue(response.location.endswith("/register/check-email"))
+        self.assertIn(b"sam@example.com", self.client.get(response.location).data)
+        api.assert_called_with("sendOobCode", requestType="VERIFY_EMAIL", idToken="test-token")
+        for verified, uid, status in [(False, "firebase-user", 403), (True, "unrelated", 403),
+                                      (True, "firebase-user", 302)]:
+            api.side_effect = [self.account, {"users": [{"localId": uid, "email": self.form["email"],
+                                                          "emailVerified": verified}]}]
+            self.assertEqual(self.post("/login", self.form).status_code, status)
+            with self.client.session_transaction() as session:
+                self.assertEqual("user_id" in session, status == 302)
+        self.assertIn(b"Trainer dashboard", self.client.get("/").data)
+
+    @patch("firebase_auth.call")
+    def test_resend_after_failed_delivery_preserves_role(self, api):
+        api.side_effect = [self.account, firebase_auth.FirebaseError("Mail unavailable")]
+        self.assertEqual(self.post("/register", self.form).status_code, 503)
+        api.side_effect = [firebase_auth.FirebaseError("Already registered", 400, "EMAIL_EXISTS"),
+                           self.account, {"email": self.form["email"]}]
+        self.assertEqual(self.post("/register", dict(self.form, role="client")).status_code, 302)
+        with closing(sqlite3.connect(app_module.app.config["DATABASE"])) as db:
+            self.assertEqual(db.execute("SELECT role FROM firebase_registrations").fetchone()[0], "trainer")
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM users").fetchone()[0], 0)
+
+    def test_missing_configuration_blocks_registration(self):
+        with patch.dict(app_module.app.config, FIREBASE_WEB_API_KEY=None):
+            self.assertEqual(self.post("/register", self.form).status_code, 503)
 
 
 class LoginLimitTests(AuthTestCase):

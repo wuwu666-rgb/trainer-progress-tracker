@@ -33,6 +33,19 @@ python3 -m venv .venv
 
 Keep the terminal running and open [OneTrainer](http://127.0.0.1:5000/login). If you started Flask on another port, use the address shown in the terminal. After the initial setup, rerun only the last command to start the app.
 
+## Email verification for new registrations
+
+Running the app uses the team's Firebase project (`onetrainer-3e61e`) for email verification by default. Registrations from these checkouts share the project's authentication and email quotas.
+
+To use a separate Firebase project, enable **Authentication → Sign-in method → Email/Password**, register a Web app, and set its Web API key before starting OneTrainer. In PowerShell:
+
+```powershell
+$env:ONETRAINER_FIREBASE_WEB_API_KEY = "your-project-web-api-key"
+.\.venv\Scripts\python.exe app.py
+```
+
+Register with an inbox you control. OneTrainer displays **Check your email** after Firebase accepts the send request. Open the verification link, then return to OneTrainer and log in. To request another link, repeat registration with the same email and password. Firebase handles passwords for new accounts. Existing local accounts, including the demo accounts below, retain their original sign-in method.
+
 ## Local demo accounts
 
 Starting `app.py` creates these demo accounts in the local database.

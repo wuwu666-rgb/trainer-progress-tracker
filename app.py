@@ -22,6 +22,8 @@ app = Flask(__name__)
 app.config["DATABASE"] = Path(__file__).with_name("trainer.sqlite3")
 
 app.config.update(
+    # Public Firebase web configuration for the team's onetrainer-3e61e project.
+    FIREBASE_WEB_API_KEY=os.environ.get("ONETRAINER_FIREBASE_WEB_API_KEY", "AIzaSyCAt7ngIZhsNBwpgtVSGoBWcDj9pEMQX_0"),
     SECRET_KEY=os.environ.get("REPBOOK_SECRET_KEY") or secrets.token_hex(32),
     SESSION_COOKIE_SAMESITE="Lax",
 )
