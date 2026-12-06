@@ -134,16 +134,3 @@ CREATE TABLE IF NOT EXISTS login_failures (
 
 CREATE INDEX IF NOT EXISTS login_failures_by_address
 ON login_failures (address, email, attempted_at);
-
-CREATE TABLE IF NOT EXISTS pending_registrations (
-    token TEXT PRIMARY KEY,
-    email TEXT NOT NULL,
-    name TEXT NOT NULL,
-    password_hash TEXT NOT NULL,
-    role TEXT NOT NULL,
-    code_digest TEXT NOT NULL,
-    attempts INTEGER NOT NULL DEFAULT 0,
-    sent_at INTEGER NOT NULL,
-    address TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS pending_registration_time ON pending_registrations(sent_at);

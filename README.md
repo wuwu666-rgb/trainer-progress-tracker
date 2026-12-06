@@ -35,24 +35,6 @@ Keep the terminal running and open [OneTrainer](http://127.0.0.1:5000/login). If
 
 ## Local demo accounts
 
-Existing demo accounts can sign in directly. New registrations require email verification.
-
-### Registration email setup
-
-Set these environment variables on the server before starting OneTrainer. Use the SMTP settings and authorized sender address from your email provider. Keep credentials in the server environment or deployment secret store.
-
-| Variable | Value |
-| --- | --- |
-| `ONETRAINER_SMTP_HOST` | Outgoing SMTP hostname |
-| `ONETRAINER_SMTP_PORT` | 587 for STARTTLS (default), or 465 for implicit TLS |
-| `ONETRAINER_MAIL_FROM` | Authorized sender email address |
-| `ONETRAINER_SMTP_USER` | SMTP username if the provider requires authentication |
-| `ONETRAINER_SMTP_PASSWORD` | SMTP password or provider app password when authentication is required |
-
-To check delivery, register with an inbox you control, open the OneTrainer email, and enter its six-digit code in the same browser within ten minutes. A correct code creates the account and opens the login page. To request another code, restart registration after at least one minute.
-
-### Demo sign-in details
-
 Starting `app.py` creates these demo accounts in the local database.
 
 | Role | Email | Password |

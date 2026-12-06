@@ -29,7 +29,7 @@
     </select>
   </label>
   {% endif %}
-  <button type="submit">{{ "Email me a verification code" if registering else "Log in" }}</button>
+  <button type="submit">{{ "Create account" if registering else "Log in" }}</button>
 </form>
 {% if registering %}
 <p>Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
