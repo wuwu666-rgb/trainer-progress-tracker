@@ -267,8 +267,8 @@ CLIENT_PLAN_SESSIONS = (
 
 def get_assigned_plans():
     return g.db.execute(
-        f"SELECT p.id, p.name, EXISTS (SELECT 1 {CLIENT_PLAN_SESSIONS}"
-        "AND w.completed_at IS NULL) AS in_progress FROM plans AS p "
+        f"SELECT p.id, p.name, (SELECT MAX(w.id) {CLIENT_PLAN_SESSIONS}"
+        "AND w.completed_at IS NULL) AS draft_id FROM plans AS p "
         "JOIN clients AS c ON c.id = p.profile_id AND c.trainer_id = p.trainer_id "
         f"WHERE c.client_user_id = ? AND NOT EXISTS (SELECT 1 {CLIENT_PLAN_SESSIONS}"
         "AND w.completed_at IS NOT NULL) ORDER BY p.id DESC",

@@ -1,3 +1,4 @@
+import re
 import sqlite3
 import tempfile
 import unittest
@@ -62,6 +63,24 @@ class SyncEndpointTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.get_json()["complete"])
         self.assertEqual(self.post({"action": "complete", "revision": "1"}).status_code, 409)
+
+    def test_home_resumes_saved_plan_until_completion(self):
+        db = sqlite3.connect(app_module.app.config["DATABASE"])
+        with db:
+            db.execute("INSERT INTO plans (id, trainer_id, profile_id, name) VALUES (1, 1, 1, 'Leg day')")
+            db.execute("UPDATE workout_sessions SET source_plan_id = 1 WHERE id = 1")
+        db.close()
+        self.assertEqual(self.post().status_code, 200)
+        home = self.client.get("/").get_data(as_text=True)
+        self.assertIn('href="/workouts/1/record" aria-label="Continue workout: Leg day"', home)
+        record = self.client.get("/workouts/1/record").get_data(as_text=True)
+        self.assertEqual(record.count('value="5" data-set-result'), 2)
+        self.assertIn('data-target-sets="3"', record)
+        key = re.search(r'data-workout-exercise="(\d+)"', record).group(1)
+        completed = self.post({"revision": "1", "action": "complete", "exercise_key": key,
+                               f"result_{key}": ["5", "5", "6"], f"weight_{key}": ["100", "", ""]})
+        self.assertEqual(completed.status_code, 200)
+        self.assertNotIn("Continue workout", self.client.get("/").get_data(as_text=True))
 
     def test_stale_revision_is_a_conflict_and_changes_nothing(self):
         self.assertEqual(self.post().status_code, 200)

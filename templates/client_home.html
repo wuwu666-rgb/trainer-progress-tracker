@@ -6,17 +6,31 @@
     <h1>Keep moving, {{ g.user.name }}.</h1>
     <p>Follow your plan and make every set count.</p>
   </div>
+  {% set drafts = plans|selectattr('draft_id')|sort(attribute='draft_id', reverse=true) %}
+  {% if drafts %}
+  <section class="overview-plans">
+    <h2>In progress</h2>
+    {% for plan in drafts %}
+    <div class="workspace-card workspace-card-heading">
+      <h3>{{ plan.name }}</h3>
+      <a class="button" href="{{ url_for('workout_sessions.record', workout_id=plan.draft_id) }}" aria-label="Continue workout: {{ plan.name }}">Continue workout</a>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
   <div class="stat-grid">
     <a class="stat" href="{{ url_for('dashboard', page='workouts') }}">Assigned workouts <strong>{{ plans|length }}</strong></a>
     <a class="stat" href="{{ url_for('dashboard', page='progress') }}">Training records <strong>{{ record_count }}</strong></a>
     <a class="stat" href="{{ url_for('dashboard', page='account') }}">Your trainer <strong class="stat-text">{{ profile.trainer_name if profile else 'Not linked' }}</strong></a>
   </div>
+  {% set remaining = plans|rejectattr('draft_id')|list %}
+  {% if remaining or not plans %}
   <section class="overview-plans">
     <div class="workspace-card-heading">
       <h2>Workout plans</h2>
       <a href="{{ url_for('dashboard', page='workouts') }}">My workouts →</a>
     </div>
-    {% for plan in plans %}
+    {% for plan in remaining %}
     <a class="workspace-card workspace-row-link" href="{{ url_for('planning.plan_detail', plan_id=plan.id) }}">{{ plan.name }} <span aria-hidden="true">›</span></a>
     {% else %}
     <div class="overview-empty">
@@ -30,5 +44,6 @@
     </div>
     {% endfor %}
   </section>
+  {% endif %}
 </div>
 {% endblock %}
