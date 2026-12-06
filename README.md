@@ -9,8 +9,6 @@ OneTrainer is a mobile-friendly workout tracker for trainers and clients.
 - Download training history or body-weight measurements as CSV from **Progress** or a trainer's client history page. Training exports contain one row per set, including older records; recorder fields are blank for older records that did not save attribution. Exports include the full history, beyond the chart limits.
 - Each client can connect to one trainer at a time. Either person can end the connection from **Account**. Clients keep their completed workout and body-weight history. Former and new trainers cannot access records from the ended connection.
 
-[Final Release notes and acceptance test](FINAL_RELEASE.md)
-
 ## Run locally
 
 Install Python 3.10 or newer, clone this repository, and open its root folder in VS Code or a terminal.
