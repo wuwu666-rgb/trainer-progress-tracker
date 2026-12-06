@@ -9,26 +9,7 @@ OneTrainer is a mobile-friendly workout tracker for trainers and clients.
 - Download training history or body-weight measurements as CSV from **Progress** or a trainer's client history page. Training exports contain one row per set, including older records; recorder fields are blank for older records that did not save attribution. Exports include the full history, beyond the chart limits.
 - Each client can connect to one trainer at a time. Either person can end the connection from **Account**. Clients keep their completed workout and body-weight history. Former and new trainers cannot access records from the ended connection.
 
-## Final Release
-
-### Resume a workout from the client home page
-
-Clients can select **Continue workout** under **In progress** on their home page to reopen a saved workout at the first unfinished set. Previously entered results stay in the draft. Completing the workout removes its resume button from **Home**.
-
-#### Manual acceptance test
-
-Use the [local demo accounts](#local-demo-accounts). If the accounts are not linked yet, follow the invitation steps in [Try the trainer-to-client flow](#try-the-trainer-to-client-flow).
-
-| Step | Action | Expected result |
-| --- | --- | --- |
-| 1 | As the trainer, open **Clients**, select **Plan workout** for the linked client, and choose **Start from scratch**. Name the plan `Leg Day`, add `Squat` with **3 sets × 8 reps**, and assign it. | The plan detail page shows the client’s name and the three-set squat target. |
-| 2 | Sign in as the client. From **Home**, open **Leg Day** and select **Start workout**. | The recording page opens at **Set 1 of 3**. |
-| 3 | Enter **8** reps for set 1 and **7** for set 2. Leave the weights and set 3 blank. Select **Save draft**. | The page displays **Draft saved**. |
-| 4 | Return to **Home**. Under **In progress**, select **Continue workout** beside **Leg Day**. | One click opens **Squat · Set 3 of 3**, with the reps field empty. |
-| 5 | Select **Review all sets**. | Sets 1 and 2 still show **8** and **7** reps respectively. Set 3 is blank. |
-| 6 | Enter **6** reps for set 3, select **Save workout**, confirm, and return to **Home**. | The **Continue workout** button for **Leg Day** is gone. |
-
-**Manual test result:** Passed in the local app. The client resumed at set 3, verified both saved results, and confirmed that the resume button disappeared after completion.
+[Final Release notes and acceptance test](FINAL_RELEASE.md)
 
 ## Run locally
 
@@ -55,6 +36,24 @@ python3 -m venv .venv
 Keep the terminal running and open [OneTrainer](http://127.0.0.1:5000/login). If you started Flask on another port, use the address shown in the terminal. After the initial setup, rerun only the last command to start the app.
 
 ## Local demo accounts
+
+Existing demo accounts can sign in directly. New registrations require email verification.
+
+### Registration email setup
+
+Set these environment variables on the server before starting OneTrainer. Use the SMTP settings and authorized sender address from your email provider. Keep credentials in the server environment or deployment secret store.
+
+| Variable | Value |
+| --- | --- |
+| `ONETRAINER_SMTP_HOST` | Outgoing SMTP hostname |
+| `ONETRAINER_SMTP_PORT` | 587 for STARTTLS (default), or 465 for implicit TLS |
+| `ONETRAINER_MAIL_FROM` | Authorized sender email address |
+| `ONETRAINER_SMTP_USER` | SMTP username if the provider requires authentication |
+| `ONETRAINER_SMTP_PASSWORD` | SMTP password or provider app password when authentication is required |
+
+To check delivery, register with an inbox you control, open the OneTrainer email, and enter its six-digit code in the same browser within ten minutes. A correct code creates the account and opens the login page. To request another code, restart registration after at least one minute.
+
+### Demo sign-in details
 
 Starting `app.py` creates these demo accounts in the local database.
 

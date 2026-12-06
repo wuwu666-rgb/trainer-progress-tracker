@@ -1,3 +1,5 @@
+from datetime import date
+
 from flask import Blueprint, abort, g, redirect, render_template, request, url_for
 
 from auth import check_csrf
@@ -54,6 +56,46 @@ def disconnect(client_id):
     return render_template("disconnect.html", connection=connection, dashboard_page="account")
 
 
+def latest_completed_workouts(clients):
+    ids = [client["id"] for client in clients]
+    if not ids:
+        return {}
+    placeholders = ", ".join("?" for _ in ids)
+    rows = g.db.execute(f"""
+        WITH candidates AS (
+            SELECT client_id, workout_date, id, exercise AS title, set_count, 1 AS source
+            FROM workouts WHERE client_id IN ({placeholders})
+            UNION ALL
+            SELECT client_id, workout_date, id, exercise, set_count, 2
+            FROM cardio_workouts WHERE client_id IN ({placeholders})
+            UNION ALL
+            SELECT client_id, workout_date, id, plan_name, NULL, 3
+            FROM workout_sessions
+            WHERE client_id IN ({placeholders}) AND completed_at IS NOT NULL
+        ), ranked AS (
+            SELECT *, ROW_NUMBER() OVER (
+                PARTITION BY client_id ORDER BY workout_date DESC, id DESC, source
+            ) AS rank FROM candidates
+        )
+        SELECT client_id, workout_date,
+               COALESCE(title, (SELECT name FROM workout_session_exercises
+                                WHERE workout_id = ranked.id ORDER BY position LIMIT 1), 'Workout') AS title,
+               COALESCE(set_count, (SELECT COUNT(*) FROM workout_session_exercises e
+                                    JOIN workout_session_sets s ON s.exercise_id = e.id
+                                    WHERE e.workout_id = ranked.id AND s.result IS NOT NULL)) AS set_count
+        FROM ranked WHERE rank = 1
+    """, ids * 3)
+    summaries = {}
+    for row in rows:
+        day = row["workout_date"]
+        try:
+            label = date.fromisoformat(day).strftime("%a, %b %d, %Y")
+        except ValueError:
+            label = day
+        summaries[row["client_id"]] = dict(row, date_label=label)
+    return summaries
+
+
 @bp.route("/clients", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
@@ -93,6 +135,7 @@ def index():
     return render_template(
         "clients.html", clients=clients, query=query, page=page, pages=pages, total=total,
         first=offset + 1, last=offset + len(clients),
+        latest_workouts=latest_completed_workouts(clients),
     )
 
 
