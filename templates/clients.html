@@ -32,6 +32,12 @@
         <span class="workspace-status{% if client.client_user_id %} is-connected{% endif %}">{{ "Connected" if client.client_user_id else "Not connected" }}</span>
       </div>
       {% if client.goals %}<p class="workspace-goals">{{ client.goals }}</p>{% endif %}
+      {% set latest = latest_workouts.get(client.id) %}
+      {% if latest %}
+      <p><strong>Last completed workout</strong> · <time datetime="{{ latest.workout_date }}">{{ latest.date_label }}</time> · {{ latest.title }} · {{ latest.set_count }} {{ 'set' if latest.set_count == 1 else 'sets' }}</p>
+      {% else %}
+      <p>No completed workouts yet.</p>
+      {% endif %}
       <div class="workspace-actions card-actions">
         <a class="button" href="{{ url_for('workout_sessions.start_trainer', client_id=client.id, q=query or none) }}">Record workout</a>
         <a class="button workspace-secondary" href="{{ url_for('history.index', client_id=client.id, q=query or none) }}">View history</a>

@@ -63,6 +63,24 @@ class ChartTests(unittest.TestCase):
             finally:
                 g.db.close()
 
+    def test_client_cards_show_latest_completed_workout(self):
+        self.login(1)
+        self.assertIn(b"No completed workouts yet", self.client.get("/clients").data)
+        self.session_workout(1, 1, "2024-03-05", "Squat", "reps", [("8", None), ("7", None)])
+        self.session_workout(2, 1, "2024-03-06", "Draft exercise", "reps", [], completed=False)
+        self.session_workout(3, 2, "2024-03-07", "Other trainer exercise", "reps", [("4", None)])
+        with self.db:
+            self.db.execute("UPDATE workout_sessions SET plan_name = 'Leg Day' WHERE id = 1")
+        page = self.client.get("/clients").get_data(as_text=True)
+        self.assertIn('datetime="2024-03-05"', page)
+        self.assertIn("Leg Day · 2 sets", page)
+        self.assertNotIn("Draft exercise", page)
+        self.assertNotIn("Other trainer exercise", page)
+        with self.db:
+            self.db.execute("INSERT INTO cardio_workouts (client_id, workout_date, exercise, duration_min) "
+                            "VALUES (1, '2024-03-08', 'Rowing', '10')")
+        self.assertIn("Rowing · 1 set", self.client.get("/clients?q=A").get_data(as_text=True))
+
     def test_body_weight_is_sorted_and_skips_bad_values(self):
         with self.db:
             for day, weight in (("2024-03-02", "181.5"), ("2024-03-01", "180"), ("2024-03-03", "oops"), ("2024-03-04", "0")):
