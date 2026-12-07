@@ -64,6 +64,11 @@
       <button id="workout-guide-next" type="button">Next set</button>
       <button class="workout-text-button" id="workout-guide-review" type="button">Review all sets</button>
     </div>
+    <div id="workout-rest-timer" class="workspace-card rest-timer" hidden>
+      <span>Elapsed rest</span>
+      <strong data-rest-time role="timer" aria-label="Elapsed rest time" aria-live="off">00:00</strong>
+      <small>Restarts when you advance to the next set or exercise.</small>
+    </div>
     <button class="workspace-secondary" id="workout-guide-resume" type="button" hidden>Return to guided workout</button>
     {% endif %}
     {% if trainer %}
@@ -95,6 +100,7 @@
 {% if trainer %}<template id="workout-new-exercise">{{ exercise_fields(blank_exercise, 1) }}</template>{% endif %}
 <template id="workout-new-set">{{ set_fields('__KEY__', 'reps', 1) }}</template>
 {% if not editing %}<script src="{{ url_for('static', filename='offline.js') }}" defer></script>{% endif %}
+<script src="{{ url_for('static', filename='rest_timer.js') }}" defer></script>
 <script src="{{ url_for('static', filename='workout.js') }}" defer></script>
 {% if coach %}
 <script type="application/json" id="coach-data">{{ coach|tojson }}</script>

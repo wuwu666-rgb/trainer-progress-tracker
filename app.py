@@ -12,6 +12,7 @@ from auth import bp as auth, csrf_token, load_user
 
 from clients import CLIENT_HISTORY_PROFILES, bp as clients, get_linked_profile
 from coach import personal_records
+from checkins import bp as checkins
 from errors import init_errors
 from planning import bp as planning, get_assigned_plans
 from sessions import bp as sessions
@@ -30,7 +31,7 @@ app.config.update(
 app.jinja_env.globals["csrf_token"] = csrf_token
 init_errors(app)
 
-for blueprint in (auth, clients, planning, sessions, history, workout_sessions):
+for blueprint in (auth, clients, planning, sessions, history, workout_sessions, checkins):
     app.register_blueprint(blueprint)
 
 
@@ -40,14 +41,14 @@ def open_database():
     g.db.row_factory = sqlite3.Row
     g.db.execute("PRAGMA foreign_keys = ON")
     load_user()
-    if request.blueprint in ("clients", "planning", "sessions", "history", "workout_sessions"):
+    if request.blueprint in ("clients", "planning", "sessions", "history", "workout_sessions", "checkins"):
         if g.user is None:
             return redirect(url_for("auth.login"))
         if request.endpoint in ("clients.invitations", "clients.respond"):
             if g.user["role"] != "client":
                 abort(403)
         elif g.user["role"] != "trainer" and request.endpoint != "clients.disconnect" and not (
-            request.blueprint in ("history", "workout_sessions")
+            request.blueprint in ("history", "workout_sessions", "checkins")
             or (request.endpoint == "planning.plan_detail" and request.method in ("GET", "HEAD"))
         ):
             abort(403)

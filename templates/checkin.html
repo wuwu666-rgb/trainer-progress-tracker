@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="workspace-page">
+  <a href="{{ url_for('home') }}">Back to home</a>
+  <h1>Weekly check-in</h1>
+  <p>Week of {{ week }} through {{ week_end }} (Monday–Sunday, New York time).</p>
+  <p>Rate how you feel this week. You can update your answers until the next week begins.</p>
+  <p>Your currently connected trainer can see ratings you save during that connection. If you change trainers, save again to share this week's ratings with your new trainer.</p>
+  {% if error %}<p class="workout-notice" role="alert">{{ error }}</p>{% elif request.args.get('saved') == '1' %}<p class="workout-notice" role="status">Check-in saved.</p>{% endif %}
+  {% if entry %}<p>Submitted: {{ entry.submitted_at }}<br>Last updated: {{ entry.updated_at }}</p>{% endif %}
+  <form method="post" class="workspace-card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="week_start" value="{{ week }}">
+    {% for key, label, low, high in ratings %}
+    <label for="checkin-{{ key }}">{{ label }} — 1: {{ low }}; 5: {{ high }}</label>
+    <select id="checkin-{{ key }}" name="{{ key }}" required aria-describedby="rating-help-{{ key }}">
+      <option value="">Choose a rating</option>
+      {% for number in range(1, 6) %}<option value="{{ number }}"{% if values.get(key)|string == number|string %} selected{% endif %}>{{ number }}{% if number == 1 %} — {{ low }}{% elif number == 5 %} — {{ high }}{% endif %}</option>{% endfor %}
+    </select>
+    <p id="rating-help-{{ key }}">{{ label }} uses a 1–5 scale.</p>
+    {% endfor %}
+    <button type="submit">{{ 'Update check-in' if entry else 'Save check-in' }}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,4 +1,9 @@
 /* OneTrainer design system. Colours live in the theme tokens; components only use the tokens. */
+.rest-timer { text-align: center; }
+.rest-timer strong { display: block; font-size: 2.5rem; font-variant-numeric: tabular-nums; }
+.rest-timer small { color: var(--muted); }
+.checkin-attention { background: var(--danger-soft); color: var(--danger); padding: .5rem; border-radius: .4rem; font-weight: 600; }
+.checkin-ratings { padding-left: 1.5rem; }
 :root {
   color-scheme: light;
   --bg: #f6f6f9;

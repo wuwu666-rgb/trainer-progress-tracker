@@ -6,6 +6,8 @@ OneTrainer is a mobile-friendly workout tracker for trainers and clients.
 - While recording a workout, **Beat last time** shows each set's previous result, suggests a target for planned exercises, and marks new personal records. Trainers choose the suggested weight step, or turn suggestions off, on each client's profile. **Progress** lists personal records.
 - **Progress** shows charts of body weight and of each exercise over time (top weight for rep exercises, total minutes for timed ones). Trainers see the same charts in a client's history. An exercise appears once it has been recorded on two different days.
 - Clients follow assigned workouts one set at a time and can resume saved drafts. Completed workouts move from **My workouts** to **Progress**, where clients can also view their body-weight history.
+- In a client's guided workout, **Next set** starts an elapsed rest timer at **00:00**. Advancing again restarts it, including when moving to the next exercise. Invalid results do not advance or reset it. Reviewing, saving, discarding or leaving stops the timer; it is not saved in drafts.
+- Clients open **Weekly check-in** from Home to save or update energy, sleep quality and soreness (1–5). Weeks run Monday–Sunday in New York time. Trainers open **Weekly check-ins** from Home or Clients to see their current clients' ratings, submission/update dates and missing check-ins. Energy/sleep at 1–2 and soreness at 4–5 are highlighted with text and colour.
 - Download training history or body-weight measurements as CSV from **Progress** or a trainer's client history page. Training exports contain one row per set, including older records; recorder fields are blank for older records that did not save attribution. Exports include the full history, beyond the chart limits.
 - Each client can connect to one trainer at a time. Either person can end the connection from **Account**. Clients keep their completed workout and body-weight history. Former and new trainers cannot access records from the ended connection.
 
@@ -56,6 +58,22 @@ Starting `app.py` creates these demo accounts in the local database.
 | Client | `demo-client-2c4784@example.com` | `T0Pujje4zsgrNaDL` |
 
 These public credentials are for local demos. Each checkout uses its own `trainer.sqlite3` database. Restarting the app preserves saved records and applies supported database upgrades.
+
+## Rest timer and weekly check-in demo
+
+1. Follow the trainer-to-client flow below and assign an exercise with at least three sets. As the client, start the workout, enter a valid result and tap **Next set**. The elapsed rest display starts at **00:00** and counts up. Wait a few seconds, enter the next result and tap **Next set** again to reset it. Review all sets, save or leave to stop it. Reopening a draft starts without an active timer. The existing trainer recording screen has no guided Next set button.
+2. As the client, open **Home → Weekly check-in**. Energy: 1 means exhausted, 5 full of energy. Sleep quality: 1 means very poor, 5 excellent. Soreness: 1 means none, 5 very sore. Save **2, 1, 5**, reopen the page and update a rating. There is only one entry per client account per week.
+3. As the trainer, open **Home → Weekly check-ins** (also available from Clients). Check the ratings, attention flags and submission/update timestamps. Another connected client who has not submitted appears as **Not checked in this week**; an unlinked profile is marked as not connected. Trainers cannot edit ratings.
+4. A client can submit without a trainer. Their entry stays with their account; a new trainer does not automatically receive an entry from an earlier connection. The client must save again during the new connection to share the current week's entry. Disconnecting removes the former trainer's access.
+
+Starting `app.py` creates the `weekly_checkins` table in new or existing databases automatically, without deleting existing data. Check-ins require an internet connection; the rest timer works in an already-open offline workout.
+
+Run the Python checks and the dependency-free timer test (the latter requires Node.js):
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -t .
+node --test tests/rest_timer.test.cjs
+```
 
 ## Try the trainer-to-client flow
 
