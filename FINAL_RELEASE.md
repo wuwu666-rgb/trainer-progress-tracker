@@ -18,3 +18,32 @@ Use the [local demo accounts](README.md#local-demo-accounts). If the accounts ar
 | 6 | Enter **6** reps for set 3, select **Save workout**, confirm, and return to **Home**. | The **Continue workout** button for **Leg Day** is gone. |
 
 **Manual test result:** Passed in the local app. The client resumed at set 3, verified both saved results, and confirmed that the resume button disappeared after completion.
+
+## View a client’s latest completed workout
+
+The **Clients** page shows the date, workout name, and number of recorded sets for each client’s latest completed workout. Drafts are excluded. Clients without a completed workout show **No completed workouts yet**. Select **View history** to see the full record.
+
+### Acceptance checks
+
+| Action | Expected result |
+| --- | --- |
+| Complete the `Leg Day` workout from the previous walkthrough, then sign in as the trainer and open **Clients**. | The linked client’s card shows **Last completed workout**, the workout date, **Leg Day**, and **3 sets**. |
+| Start another workout for the same client and save it as a draft. | The card still shows **Leg Day** as the latest completed workout. |
+| Open **View history** on the client card. | The trainer can open the completed workout and inspect the recorded sets. |
+
+The regression test covers completed sessions, newer drafts, legacy cardio records, empty histories, and visibility across trainer accounts.
+
+## Verify an email address at registration
+
+When a new trainer or client submits the registration form, OneTrainer uses Firebase Authentication to send a confirmation link to the submitted address. The app allows the first sign-in after Firebase confirms the email. See [email verification setup](README.md#email-verification-for-new-registrations) for the default project and configuration override.
+
+### Manual acceptance test
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Register with an unused email address you can access, choose a role, and select **Create account**. | OneTrainer shows **Check your email**, and a confirmation email arrives. |
+| 2 | Try to log in using the new email and password before opening the confirmation link. | OneTrainer blocks sign-in and asks you to confirm your email. |
+| 3 | Open the confirmation email and click its link. | Firebase displays a confirmation that the email address has been verified. |
+| 4 | Return to OneTrainer and log in using the same email and password. | OneTrainer opens the home page for the selected role. |
+
+**Manual test result:** Passed with a real inbox. OneTrainer blocked sign-in before the confirmation link was opened and allowed sign-in afterward.
