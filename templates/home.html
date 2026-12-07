@@ -6,6 +6,7 @@
     <h1>Welcome, {{ g.user.name }}.</h1>
     <p>Plan sessions, record results and follow your clients' progress.</p>
     <div class="workspace-actions">
+      <a class="button hero-secondary" href="{{ url_for('checkins.overview') }}">Weekly check-ins</a>
       <a class="button" href="{{ url_for('clients.index') }}">View clients</a>
       <a class="button hero-secondary" href="{{ url_for('planning.new_plan') }}">Create plan</a>
     </div>

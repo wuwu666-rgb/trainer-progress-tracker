@@ -6,6 +6,9 @@ const discard = document.querySelector("#workout-discard");
 let nextExercise = 1;
 let dirty = false;
 let showingInvalid = false;
+const restElement = document.querySelector("#workout-rest-timer");
+const restTimer = restElement ? new WorkoutRestTimer(restElement) : null;
+window.addEventListener("pagehide", () => restTimer?.stop());
 
 function makeFields(template, key) {
   const fields = template.content.firstElementChild.cloneNode(true);
@@ -130,10 +133,12 @@ editor.addEventListener("submit", (event) => {
     return;
   }
   dirty = false;
+  restTimer?.stop();
 });
 discard?.addEventListener("submit", (event) => {
   if (window.confirm("Discard this draft and its saved sets?")) {
     dirty = false;
+    restTimer?.stop();
   } else {
     event.preventDefault();
   }
@@ -171,6 +176,7 @@ function initializeWorkoutGuide() {
   let setIndex = 0;
 
   function showReview(moveFocus = true) {
+    restTimer?.stop();
     editor.classList.remove("is-guided");
     guide.hidden = controls.hidden = true;
     resume.hidden = false;
@@ -258,6 +264,7 @@ function initializeWorkoutGuide() {
       showReview();
       return;
     }
+    restTimer?.start();
     showSet();
   });
   review.addEventListener("click", () => showReview());

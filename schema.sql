@@ -139,5 +139,17 @@ CREATE TABLE IF NOT EXISTS login_failures (
     attempted_at REAL NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS weekly_checkins (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    week_start TEXT NOT NULL,
+    client_id INTEGER REFERENCES clients(id),
+    energy INTEGER NOT NULL CHECK (energy BETWEEN 1 AND 5),
+    sleep INTEGER NOT NULL CHECK (sleep BETWEEN 1 AND 5),
+    soreness INTEGER NOT NULL CHECK (soreness BETWEEN 1 AND 5),
+    submitted_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, week_start)
+);
+
 CREATE INDEX IF NOT EXISTS login_failures_by_address
 ON login_failures (address, email, attempted_at);

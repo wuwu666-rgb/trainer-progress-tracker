@@ -47,7 +47,7 @@
   <div class="bottom-nav-links">
     {{ tab('Home', icons['Home'], 'home', request.endpoint == 'home') }}
     {% if g.user.role == 'trainer' %}
-    {{ tab('Clients', icons['Clients'], 'clients.index', dashboard_page != 'account' and request.blueprint in ('clients', 'sessions', 'history', 'workout_sessions')) }}
+    {{ tab('Clients', icons['Clients'], 'clients.index', dashboard_page != 'account' and request.blueprint in ('clients', 'sessions', 'history', 'workout_sessions', 'checkins')) }}
     {{ tab('Plans', icons['Plans'], 'planning.index', request.blueprint == 'planning') }}
     {% else %}
     {{ tab('Workouts', icons['Workouts'], 'dashboard', dashboard_page == 'workouts' or request.endpoint in ('planning.plan_detail', 'workout_sessions.record'), 'workouts') }}

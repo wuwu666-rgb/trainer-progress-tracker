@@ -5,6 +5,7 @@
     <h1>Clients</h1>
     <p>Manage client profiles and keep track of their training.</p>
     <div class="workspace-actions">
+      <a class="button workspace-secondary" href="{{ url_for('checkins.overview') }}">Weekly check-ins</a>
       <a class="button" href="{{ url_for('clients.manage_invitations') }}">Invitations</a>
       <a class="button workspace-secondary" href="{{ url_for('clients.new_client') }}">Add client profile</a>
     </div>

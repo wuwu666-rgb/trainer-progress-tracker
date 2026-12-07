@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="workspace-page">
+  <a href="{{ url_for('clients.index') }}">Back to clients</a>
+  <h1>Weekly check-ins</h1>
+  <p>Week of {{ week }} (Monday–Sunday, New York time).</p>
+  <p>Attention flags: energy or sleep at 1–2; soreness at 4–5. Energy and sleep: 1 is low/poor, 5 is high/excellent. Soreness: 1 is none, 5 is very sore.</p>
+  {% for client in clients %}
+  <section class="workspace-card">
+    <h2>{{ client.name }}</h2>
+    {% if client.submitted_at %}
+    <ul class="checkin-ratings">
+      <li{% if client.energy <= 2 %} class="checkin-attention"{% endif %}>Energy: {{ client.energy }}/5{% if client.energy <= 2 %} — Low energy{% endif %}</li>
+      <li{% if client.sleep <= 2 %} class="checkin-attention"{% endif %}>Sleep quality: {{ client.sleep }}/5{% if client.sleep <= 2 %} — Poor sleep{% endif %}</li>
+      <li{% if client.soreness >= 4 %} class="checkin-attention"{% endif %}>Soreness: {{ client.soreness }}/5{% if client.soreness >= 4 %} — High soreness{% endif %}</li>
+    </ul>
+    <p>Submitted: {{ client.submitted_at }}<br>Last updated: {{ client.updated_at }}</p>
+    {% elif client.client_user_id %}
+    <p class="checkin-attention">Not checked in this week.</p>
+    {% else %}
+    <p>Not connected to a client account. A connection is needed to submit a check-in.</p>
+    {% endif %}
+  </section>
+  {% else %}<p>No assigned clients yet.</p>{% endfor %}
+</div>
+{% endblock %}

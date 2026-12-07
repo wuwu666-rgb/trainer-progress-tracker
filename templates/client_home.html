@@ -7,6 +7,7 @@
     <p>Follow your plan and make every set count.</p>
   </div>
   {% set drafts = plans|selectattr('draft_id')|sort(attribute='draft_id', reverse=true) %}
+  <a class="workspace-card workspace-row-link" href="{{ url_for('checkins.edit') }}">Weekly check-in — view or update energy, sleep and soreness</a>
   {% if drafts %}
   <section class="overview-plans">
     <h2>In progress</h2>
